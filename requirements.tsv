@@ -1,0 +1,23 @@
+id	requirement	verification	status
+GRID-001	AC power flow solver converges on the 9-bus test grid with mismatch <= 1e-10	make prove_operational	pass
+GRID-002	AC solution matches published reference voltages within 0.003 pu and angles within 0.20 deg	make prove_operational	pass
+GRID-003	AC generation, load and loss balance holds (319.6410 = 315.0000 + 4.6410 MW)	make prove_operational	pass
+GRID-004	DC power flow is lossless with injection residual <= 1e-9	make prove_operational	pass
+GRID-005	Swing equilibrium residual <= 1e-9 before fault	make prove_operational	pass
+GRID-006	Swing model is stable at 0.85 CCT and unstable at 1.15 CCT	make prove_operational	pass
+GRID-007	Critical clearing time lies in (0.05, 0.60) s and frequency nadir in (59, 60) Hz	make prove_operational	pass
+GRID-008	grid_flow kernel is exact reversible with revcheck max delta 0 and energy delta 0	make prove_grid	pass
+GRID-009	swing_eq kernel is exact reversible with energy delta 0 and COI drift 0	make prove_grid	pass
+GRID-010	relay_plc kernel masks one lost TMR channel and flags disagreement	make prove_grid	pass
+GRID-011	All kernels pass rev_emit with garbage_bits_max 0 and landauer_floor_joules 0	make prove_grid	pass
+GRID-012	Structural Verilog has exactly one assign per gate and zero behavioral constructs	make prove_verilog	pass
+GRID-013	Gate-level Verilog output matches Coyote VM output bit-exact	make prove_verilog	pass
+GRID-014	Energy certificate verdict pass for every kernel	make prove_verilog	pass
+GRID-015	TMR export has 3 replicas, majority voter per output bit and scrub flag	make prove_tmr	pass
+GRID-016	Single-lane SEU simulation masks 192 of 192 upsets with 0 silent data corruptions	make prove_tmr	pass
+GRID-017	DNP3 and GOOSE frames roundtrip payloads exactly (12/12)	make prove_scada	pass
+GRID-018	SCADA parser rejects bad CRC, header, short, length, bounds, APPID and replay	make prove_scada	pass
+GRID-019	no_std SCADA core has 0 undefined heap symbols and no heap types in source	make prove_scada	pass
+GRID-020	Offline assurance bundle passes shasum -a 256 -c for every file	make prove_audit	pass
+GRID-021	1080p30 and 4K60 films decode as H.264 + AAC with correct resolution and frame rate	make prove_demo / make demo_hq	pass
+GRID-022	IEC 61508 SIL-4 safety case and NERC CIP control map are included in the bundle	make prove_audit	pass

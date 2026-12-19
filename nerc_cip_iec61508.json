@@ -1,0 +1,88 @@
+{
+  "project": "grid-rev",
+  "version": "0.1.0",
+  "scope": "offline operational power-grid assurance engine for a 9-bus 3-machine test grid",
+  "standards": {
+    "iec_61508": {
+      "target_sil": "SIL-4",
+      "claims": [
+        {
+          "id": "SIL4-ARCH",
+          "claim": "Triple modular redundancy with per-output majority voter and scrub flag",
+          "evidence": ["tests/prove_tmr.sh", "tools/verilog_export/src/main.rs"],
+          "receipt": "tmr_replicas 3; tmr_majority_voters > 0; seu_scrub_flags == voters; behavioral constructs 0"
+        },
+        {
+          "id": "SIL4-SEU",
+          "claim": "Single-lane SEU masking with zero silent data corruptions",
+          "evidence": ["tests/prove_tmr.sh"],
+          "receipt": "tmr_seu_injected 192; tmr_seu_masked 192; tmr_sdc 0"
+        },
+        {
+          "id": "SIL4-DATA",
+          "claim": "Fixed-buffer SCADA framing rejects corrupted and replayed frames",
+          "evidence": ["tests/prove_scada.sh", "tools/scada_core.rs"],
+          "receipt": "dnp3_crc_rejected 1; goose_crc_rejected 1; replay_rejected 1; result ok"
+        },
+        {
+          "id": "SIL4-NOHEAP",
+          "claim": "SCADA core is no_std with zero heap symbols",
+          "evidence": ["tests/prove_scada.sh", "tools/scada_core_nostd.rs"],
+          "receipt": "nm -u build/scada_core_nostd.o heap symbols 0"
+        },
+        {
+          "id": "SIL4-VERIFY",
+          "claim": "Fail-closed verification of operational physics and reversible kernels",
+          "evidence": ["tests/prove_operational.sh", "tests/prove_grid.sh", "tests/prove_verilog.sh"],
+          "receipt": "ac_converged 1; ac_reference_match 1; revcheck max|delta| 0.000000; result ok"
+        },
+        {
+          "id": "SIL4-CM",
+          "claim": "Deterministic configuration and offline evidence bundle",
+          "evidence": ["tests/audit_bundle.sh", "tests/verify_audit.sh", "tools/gen_grid.rs"],
+          "receipt": "shasum -a 256 -c all files OK"
+        }
+      ],
+      "clauses": [
+        {"clause": "IEC 61508-2 7.4.4", "topic": "architecture and hardware fault tolerance", "evidence": "TMR structural Verilog + tmr-sim"},
+        {"clause": "IEC 61508-2 7.4.6", "topic": "diagnostic coverage", "evidence": "scrub flags, CRC and replay gates, rejection selftests"},
+        {"clause": "IEC 61508-2 7.4.7", "topic": "systematic capability", "evidence": "deterministic generator, exact-integer reversible kernels, no heap core"},
+        {"clause": "IEC 61508-2 7.4.8", "topic": "data communication", "evidence": "DNP3 CRC-16 and 16-byte block CRC; GOOSE CRC-32; replay guard"},
+        {"clause": "IEC 61508-3 7.4.4", "topic": "software architecture", "evidence": "two-layer solver + kernels"},
+        {"clause": "IEC 61508-3 7.9", "topic": "verification and validation", "evidence": "make prove fail-closed harnesses"},
+        {"clause": "IEC 61508-3 7.10.1", "topic": "configuration management", "evidence": "SHA-256 bundle manifest"},
+        {"clause": "IEC 61508-7", "topic": "fault injection and defensive coding", "evidence": "SEU trials, negative framing tests"}
+      ]
+    },
+    "nerc_cip": [
+      {"control": "CIP-002", "topic": "asset scope", "evidence": "offline local tool; scope in ASSURANCE_CASE.md"},
+      {"control": "CIP-003", "topic": "security management", "evidence": "bundle README and procedures"},
+      {"control": "CIP-005", "topic": "electronic security perimeter", "evidence": "no sockets, no network calls, fixed local buffers"},
+      {"control": "CIP-007", "topic": "system security management", "evidence": "zero-heap core, CRC/length/bounds/replay gates, fail-closed proofs, SHA-256 manifest"},
+      {"control": "CIP-008", "topic": "incident reporting", "evidence": "deterministic logs and result lines in bundle"},
+      {"control": "CIP-009", "topic": "recovery plans", "evidence": "make clean rebuilds evidence; exact uncall rewind proof"},
+      {"control": "CIP-010", "topic": "configuration change management", "evidence": "single generator source; SHA-256 pinned outputs"},
+      {"control": "CIP-011", "topic": "information protection", "evidence": "source-available proprietary license; no exfiltration path"},
+      {"control": "CIP-013", "topic": "supply chain risk management", "evidence": "rustc, cargo offline serde_json, local coyote-apple only"},
+      {"control": "CIP-014", "topic": "substation physical security", "evidence": "TMR relay kernel masks single-channel loss"}
+    ]
+  },
+  "receipts": {
+    "ac_newton_iterations": 4,
+    "ac_voltage_max_error": 0.000369,
+    "ac_angle_max_error_deg": 0.004751,
+    "ac_loss_mw": 4.6410,
+    "ac_reference_match": 1,
+    "dc_solved": 1,
+    "swing_cct_s": 0.3025,
+    "swing_stable_margin": 1,
+    "swing_unstable_margin": 1,
+    "swing_freq_nadir_hz": 59.5453,
+    "revcheck_max_delta": 0.0,
+    "tmr_seu_masked": 192,
+    "tmr_sdc": 0,
+    "scada_roundtrip": 12,
+    "scada_no_std_heap_symbols": 0
+  },
+  "offline_verify": "cd artifacts/audit && shasum -a 256 -c SHA256SUMS.txt"
+}

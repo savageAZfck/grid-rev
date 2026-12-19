@@ -1,0 +1,11 @@
+vector 0
+st.ia_0 360
+st.ia_1 350
+st.ia_2 370
+st.va_0 125
+st.va_1 130
+st.va_2 120
+st.timer 12
+st.trip 1
+st.scans 40
+st.locked 1

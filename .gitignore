@@ -1,0 +1,7 @@
+/build/
+/artifacts/
+/coyote_out/
+/tools/verilog_export/target/
+*.o
+*.dSYM/
+.DS_Store
